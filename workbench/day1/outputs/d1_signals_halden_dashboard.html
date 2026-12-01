@@ -1,0 +1,314 @@
+<title>Halden 바이어 신용점검</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 판정 스트립 → 8유형 체크 그리드 → 일정 타임라인 → 비율 비교 → 신호 원장(필터) → 안심 요소 → 요약 */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --line:#dbe1ea; --fg:#18202c; --muted:#5b6778;
+  --accent:#1f4e8c; --accent-soft:#e4ecf7;
+  --hi:#b42318; --hi-soft:#fde8e6; --mid:#a15c00; --mid-soft:#fdf0db; --lo:#3d6b4f; --lo-soft:#e3f1e7;
+  --na:#6b7280; --na-soft:#eceef1;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171e28; --line:#2a3443; --fg:#e6ebf2; --muted:#98a3b3;
+  --accent:#7fa8e0; --accent-soft:#1d2a3d;
+  --hi:#f2867b; --hi-soft:#3a1d1b; --mid:#e8b25c; --mid-soft:#352a17; --lo:#86c79c; --lo-soft:#1b2e22;
+  --na:#9aa3af; --na-soft:#232a33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171e28; --line:#2a3443; --fg:#e6ebf2; --muted:#98a3b3;
+  --accent:#7fa8e0; --accent-soft:#1d2a3d;
+  --hi:#f2867b; --hi-soft:#3a1d1b; --mid:#e8b25c; --mid-soft:#352a17; --lo:#86c79c; --lo-soft:#1b2e22;
+  --na:#9aa3af; --na-soft:#232a33; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:1.75rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:700}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.sec{display:grid;gap:14px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+
+/* header */
+header{display:grid;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.fict{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:4px;background:var(--na-soft);color:var(--muted);margin-left:8px;vertical-align:middle}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border-left:6px solid var(--hi);background:var(--hi-soft);border-radius:8px;padding:16px 20px}
+.verdict .big{font-size:1.6rem;font-weight:700;color:var(--hi);white-space:nowrap}
+.verdict p{margin:0;min-width:0}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.count{padding:14px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.count b{display:block;font-family:var(--f-mono);font-size:1.7rem;line-height:1.1}
+.count span{font-size:.82rem;color:var(--muted)}
+.count.hi b{color:var(--hi)} .count.mid b{color:var(--mid)} .count.lo b{color:var(--lo)} .count.na b{color:var(--na)}
+
+/* checklist */
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.check{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--na);border-radius:8px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.check.hi{border-top-color:var(--hi)} .check.mid{border-top-color:var(--mid)}
+.check .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.check .no{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.check h3{font-size:1rem}
+.check p{margin:0;font-size:.86rem;color:var(--muted)}
+.pill{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.hi{background:var(--hi-soft);color:var(--hi)} .pill.mid{background:var(--mid-soft);color:var(--mid)}
+.pill.lo{background:var(--lo-soft);color:var(--lo)} .pill.na{background:var(--na-soft);color:var(--na)}
+
+/* timeline */
+.tl-scroll{overflow-x:auto}
+.tl{position:relative;min-width:860px;height:250px}
+.tl-axis{position:absolute;left:0;right:0;top:125px;height:2px;background:var(--line)}
+.tl-zone{position:absolute;top:110px;height:32px;background:var(--hi-soft);border-radius:4px}
+.tl-zone span{position:absolute;top:34px;left:4px;font-size:.7rem;color:var(--hi);white-space:nowrap;font-weight:600}
+.tl-month{position:absolute;top:132px;font-size:.7rem;color:var(--muted);transform:translateX(-50%);font-family:var(--f-mono)}
+.ev{position:absolute;width:150px;transform:translateX(-50%);font-size:.76rem;line-height:1.35;text-align:center}
+.ev::after{content:"";position:absolute;left:50%;width:1px;background:var(--line)}
+.ev.up{bottom:131px}.ev.up::after{top:100%;height:var(--stem,10px)}
+.ev.dn{top:150px}.ev.dn::after{bottom:100%;height:var(--stem,10px)}
+.ev .d{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.dot{position:absolute;top:120px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--accent);border:2px solid var(--surface)}
+.dot.hi{background:var(--hi)} .dot.lo{background:var(--lo)} .dot.us{background:var(--fg)}
+.ev.hi b{color:var(--hi)} .ev.lo b{color:var(--lo)}
+.today{position:absolute;top:96px;height:60px;width:0;border-left:2px dashed var(--fg)}
+
+/* ratios */
+.ratios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ratio{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}
+.ratio .lab{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-weight:600}
+.ratio .lab .dir{font-size:.75rem;font-weight:600}
+.bar-row{display:grid;grid-template-columns:44px 1fr 64px;align-items:center;gap:8px;font-size:.78rem}
+.bar-row .yr{color:var(--muted);font-family:var(--f-mono)}
+.track{position:relative;height:12px;background:var(--na-soft);border-radius:3px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--na)}
+.fill.now{background:var(--hi)}
+.limit{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+.ratio .note{font-size:.75rem;color:var(--muted)}
+.bar-row .v{text-align:right}
+
+/* table */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:.82rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.filters button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.86rem}
+th{text-align:left;font-size:.74rem;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.sig{font-weight:600;width:22%}
+td.sig small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}
+td.q{font-family:var(--f-mono);font-size:.8rem;line-height:1.55;color:var(--fg)}
+td.loc{white-space:nowrap;color:var(--muted);font-size:.8rem}
+tr.sev-hi td:first-child{box-shadow:inset 4px 0 0 var(--hi)}
+tr.sev-mid td:first-child{box-shadow:inset 4px 0 0 var(--mid)}
+tr.sev-lo td:first-child{box-shadow:inset 4px 0 0 var(--lo)}
+
+/* bottom */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.summary ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.summary li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.todo{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.todo li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:.9rem}
+.todo li span{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.mit td.lim{color:var(--muted);font-size:.8rem}
+footer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+@media (max-width:900px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.ratios{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.checks,.ratios{grid-template-columns:minmax(0,1fr)}.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.verdict{grid-template-columns:minmax(0,1fr)}h1{font-size:1.4rem}}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">1일차 실습 A-2 · 바이어 신용점검 · 60일 O/A 수출</div>
+    <h1>Halden Industrial Supplies Ltd. <span class="fict">가상 기업 · 교육용</span></h1>
+    <div class="meta">
+      <span>FY2026 연차보고서 (2025-07-01 ~ 2026-06-30)</span>
+      <span>감사보고서일 2026-09-24</span>
+      <span>점검일 2026-11-30</span>
+      <span>재무 단위 £'000 · 본문 £m</span>
+    </div>
+    <div class="verdict">
+      <div class="big">고위험</div>
+      <p>감사인과 이사회 모두 <b>계속기업 불확실성</b>을 명시했습니다. 은행 약정 위반 이후 조건이 강화됐고, 2027-03-31 만기인 RCF는 갱신 조건이 미합의 상태입니다. 바이어의 유동성은 <b>아시아 공급사의 90일·O/A 결제조건</b>에 기대고 있습니다. 거래 지속 여부는 담당자가 결정합니다.</p>
+    </div>
+    <div class="counts">
+      <div class="count hi"><b>15</b><span>심각도 상 신호</span></div>
+      <div class="count mid"><b>8</b><span>심각도 중 신호</span></div>
+      <div class="count lo"><b>1</b><span>심각도 하 신호</span></div>
+      <div class="count na"><b>2</b><span>명시되지 않은 유형</span></div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-head"><h2>체크리스트 8개 유형</h2><span class="muted" style="font-size:.82rem">상단 색 띠 = 심각도</span></div>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>신용 일정표</h2><span class="muted" style="font-size:.82rem">점선 = 오늘(2026-11-30) · 검은 점 = 오늘 선적분의 60일 만기(B/L 기준 가정)</span></div>
+    <div class="panel tl-scroll"><div class="tl" id="tl"></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>핵심 비율 FY2025 → FY2026</h2><span class="muted" style="font-size:.82rem">계산: scripts/d1_halden_ratios.py</span></div>
+    <div class="ratios" id="ratios"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>위험 신호 원장</h2>
+      <div class="filters" role="group" aria-label="심각도 필터">
+        <button type="button" id="f-all" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" id="f-hi" data-f="hi" aria-pressed="false">상</button>
+        <button type="button" id="f-mid" data-f="mid" aria-pressed="false">중</button>
+        <button type="button" id="f-lo" data-f="lo" aria-pressed="false">하</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>신호</th><th>원문 인용 (그대로)</th><th>위치</th><th>심각도</th></tr></thead>
+        <tbody id="sig"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>안심 요소와 한계</h2>
+    <div class="tbl-wrap">
+      <table class="mit">
+        <thead><tr><th>안심 요소</th><th>원문 인용</th><th>위치</th><th>한계</th></tr></thead>
+        <tbody id="mit"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="panel summary sec">
+      <h2>세 줄 요약</h2>
+      <ol>
+        <li>감사인과 이사회가 모두 <b>계속기업 불확실성</b>을 명시했고, 그 원인은 <b>약정 위반 후 강화된 은행 조건과 2027-03-31 만기 미갱신 RCF</b>입니다.</li>
+        <li>현금 £1.1m, 당좌비율 0.73배, 공급망금융 한도 £10.0m → £3.0m 축소로 <b>유동성이 공급사 결제조건(90일·O/A)에 의존</b>합니다. 이는 우리 같은 아시아 공급사의 외상 위험으로 직결됩니다.</li>
+        <li>모회사 증자 £4.0m와 신용보험은 완충 요인이지만 충분하지 않습니다. 자본잠식과 구조조정은 명시되지 않았습니다. <b>60일 O/A를 무보험·무담보로 계속할지는 확인 항목을 본 뒤 담당자가 결정</b>해야 합니다.</li>
+      </ol>
+    </div>
+    <div class="panel sec">
+      <h2>결정 전 확인 필요</h2>
+      <ul class="todo">
+        <li><span>1</span>RCF 갱신 협상 결과 (만기 2027-03-31)</li>
+        <li><span>2</span>2026-12-31 최소 EBITDA £2.5m 약정 충족 여부</li>
+        <li><span>3</span>공급망금융 한도 축소 후 우리 채권의 실제 연체 일수</li>
+        <li><span>4</span>단기수출보험 인수 가능 여부와 바이어 한도</li>
+        <li><span>5</span>2026-09-24 이후 공개된 반기 실적·공시</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>원문: data/day1/reports/halden_fictional_annual_report.md (가상 문서). Halden, Altmoor, Wexcombe Bank, Arcbridge, Pellham Rowe는 모두 가상 법인입니다. 보고서 승인일 이후 변화는 반영되지 않았습니다. 상세본: workbench/day1/outputs/d1_signals_halden.md</footer>
+</div>
+
+<script>
+const SEV={hi:"상",mid:"중",lo:"하",na:"명시되지 않음"};
+const checks=[
+ ["1","계속기업 불확실성","hi","감사인·이사회 모두 material uncertainty 명시. 매출 5% 하락 시 약정 미충족"],
+ ["2","유동성 부족","hi","현금 £2.86m → £1.14m, 최저 여유 £0.9m(2026-11), 공급망금융 한도 축소"],
+ ["3","차입 약정 위반","hi","2026-03-31 레버리지 약정 위반 → 면제. 한도 축소·금리 +1.5%p"],
+ ["4","차입 만기","hi","RCF 2027-03-31 만기, 갱신 미합의. £8.4m 유동부채 재분류"],
+ ["5","매출 감소·영업손실","mid","매출 −7.0%, 영업손실 £0.9m, 매출총이익률 23.0% → 20.4%"],
+ ["6","자본잠식","na","자본 £21.1m, 자본금 £2.0m의 10.6배. 순자산은 7.7% 감소"],
+ ["7","결제조건 변경","hi","공급사 결제 60 → 90일, L/C → O/A(매입의 약 35%). 매입채무일수 62 → 88"],
+ ["8","구조조정","na","\"decisive action on costs\" 표현만 있음. 관리비는 오히려 증가"]
+];
+document.getElementById("checks").innerHTML=checks.map(([n,t,s,d])=>`<div class="check ${s}"><div class="top"><span class="no">유형 ${n}</span><span class="pill ${s}">${SEV[s]}</span></div><h3>${t}</h3><p>${d}</p></div>`).join("");
+
+// timeline
+const T0=new Date("2026-03-01"),T1=new Date("2027-04-20");
+const pos=d=>((new Date(d)-T0)/(T1-T0)*100).toFixed(2)+"%";
+const events=[
+ ["2026-03-31","레버리지 약정 위반","hi","up",10],
+ ["2026-05-12","은행 면제·조건 강화","", "dn",10],
+ ["2026-06-30","회계연도 말","", "up",60],
+ ["2026-08-01","공급망금융 한도 £10m→£3m","hi","dn",10],
+ ["2026-09-05","모회사 증자 £4.0m","lo","up",10],
+ ["2026-09-24","감사보고서 · 계속기업 불확실성","hi","dn",58],
+ ["2026-11-15","유동성 최저 여유 £0.9m","hi","up",60],
+ ["2026-12-31","최소 EBITDA £2.5m 시험일","hi","dn",10],
+ ["2027-01-29","오늘 선적분 60일 만기","", "up",10],
+ ["2027-03-31","RCF 만기 · 갱신 미합의","hi","dn",58]
+];
+let h=`<div class="tl-axis"></div><div class="tl-zone" style="left:${pos("2026-11-01")};width:calc(${pos("2027-03-31")} - ${pos("2026-11-01")})"><span>위험 집중 구간</span></div>`;
+for(let m=0;m<14;m++){const d=new Date(2026,2+m,1);h+=`<div class="tl-month" style="left:${pos(d)}">${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,"0")}</div>`;}
+events.forEach(([d,t,c,dir,stem])=>{const us=d==="2027-01-29";
+ h+=`<div class="dot ${us?"us":c}" style="left:${pos(d)}"></div><div class="ev ${dir} ${c}" style="left:${pos(d)};--stem:${stem}px;${dir==="up"?`margin-bottom:${stem}px`:`margin-top:${stem}px`}"><span class="d">${d.slice(2).replace(/-/g,".")}</span><b>${t}</b></div>`;});
+h+=`<div class="today" style="left:${pos("2026-11-30")}"></div>`;
+document.getElementById("tl").innerHTML=h;
+
+// ratios: [label, fy25, fy26, unit, max, limit, limitLabel, worseIfUp]
+const ratios=[
+ ["유동비율",2.37,1.40,"배",2.6,null,"",false],
+ ["당좌비율",1.16,0.73,"배",1.3,1.0,"1.0배",false],
+ ["순차입금/EBITDA",1.12,6.57,"배",7.2,3.0,"약정 3.0배",true],
+ ["매출채권회전일수",58.7,79.0,"일",95,60,"우리 조건 60일",true],
+ ["매입채무회전일수",62.0,88.0,"일",95,60,"우리 조건 60일",true],
+ ["60일 초과 연체율",5.9,13.6,"%",16,null,"",true]
+];
+document.getElementById("ratios").innerHTML=ratios.map(([l,a,b,u,mx,lim,ll,up])=>{
+ const w=v=>Math.min(v/mx*100,100).toFixed(1)+"%";
+ const worse=up?b>a:b<a;
+ const limEl=lim?`<div class="limit" style="left:${w(lim)}"></div>`:"";
+ return `<div class="ratio"><div class="lab"><span>${l}</span><span class="dir" style="color:var(--${worse?"hi":"lo"})">${worse?"악화":"개선"}</span></div>
+ <div class="bar-row"><span class="yr">FY25</span><div class="track"><div class="fill" style="width:${w(a)}"></div>${limEl}</div><span class="v num">${a.toFixed(u==="일"||u==="%"?1:2)}${u}</span></div>
+ <div class="bar-row"><span class="yr">FY26</span><div class="track"><div class="fill now" style="width:${w(b)}"></div>${limEl}</div><span class="v num">${b.toFixed(u==="일"||u==="%"?1:2)}${u}</span></div>
+ ${ll?`<div class="note">세로선 = ${ll}</div>`:""}</div>`;}).join("");
+
+// signals: [유형, 신호, 인용, 위치, 심각도]
+const sig=[
+ ["① 계속기업","감사인의 불확실성 강조","these events or conditions, along with the other matters set out in note 2, indicate that a material uncertainty exists that may cast significant doubt on the Company's ability to continue as a going concern.","[H5] 감사보고서 p.14","hi"],
+ ["① 계속기업","이사회의 불확실성 인정","These conditions indicate the existence of a material uncertainty which may cast significant doubt on the Company's ability to continue as a going concern.","[H8] 주석 2 p.21","hi"],
+ ["① 계속기업","매출 5% 하락 시 약정 미충족","In a reasonably possible downside scenario, in which revenue is 5% below the base case, the Company would not meet the minimum EBITDA covenant at 31 December 2026 and would require a further waiver from the bank.","[H8] 주석 2 p.21","hi"],
+ ["② 유동성","유동성 여유 극히 작음","In the base case the Company operates within its facilities, with minimum headroom of £0.9 million in November 2026.","[H8] 주석 2 p.21","hi"],
+ ["② 유동성","현금 60% 감소","Cash and cash equivalents | 1,140 | 2,860","[H7] 재무상태표 p.19","hi"],
+ ["② 유동성","영업현금흐름 축소·운전자본 의존","Net cash generated from operating activities was £1.9 million (2025: £4.6 million), of which working capital initiatives contributed £4.4 million.","[H3] p.5","mid"],
+ ["② 유동성","공급망금융 한도 대폭 축소","Following its annual review, the bank reduced the programme limit from £10.0 million to £3.0 million with effect from 1 August 2026.","[H8] 주석 16 p.31","hi"],
+ ["③ 약정 위반","레버리지 약정 위반","The Company did not meet the leverage covenant (net debt to EBITDA of not more than 3.0 times) at the 31 March 2026 test date.","[H8] 주석 15 p.30","hi"],
+ ["③ 약정 위반","면제 조건: 한도 축소·금리 인상","(i) the facility limit was reduced from £15.0 million to £11.0 million; (ii) the margin increased from 2.25% to 3.75% over SONIA","[H8] 주석 15 p.30","hi"],
+ ["③ 약정 위반","새 약정: 최소 EBITDA £2.5m (FY26 실적 £1.1m)","the leverage covenant is replaced by a minimum EBITDA covenant of £2.5 million for the twelve months to 31 December 2026","[H8] 주석 15 p.30","hi"],
+ ["④ 차입 만기","만기 임박·갱신 미합의","The facility expires on 31 March 2027. Discussions on a renewal have commenced, but no terms had been agreed at the date of approval of these financial statements.","[H8] 주석 15 p.30","hi"],
+ ["④ 차입 만기","차입금 유동부채 재분류","Accordingly, the amount drawn of £8.4 million is presented within current liabilities (2025: £9.0 million, within non-current liabilities).","[H8] 주석 15 p.30","hi"],
+ ["④ 차입 만기","은행의 전 자산 담보권 (우리 채권 후순위)","is secured by a fixed and floating charge over all of the Company's assets.","[H8] 주석 15 p.30","mid"],
+ ["⑤ 매출·손실","매출 감소","Revenue was £86.4 million (2025: £93.0 million), a decrease of 7.0%","[H1] p.3","mid"],
+ ["⑤ 매출·손실","영업손실 전환","we reported an operating loss of £0.9 million (2025: operating profit of £3.5 million).","[H1] p.3","mid"],
+ ["⑤ 매출·손실","매출총이익률 하락","Gross margin was 20.4% (2025: 23.0%), reflecting price competition and the higher cost of US dollar-denominated purchases.","[H1] p.3","mid"],
+ ["⑦ 결제조건","공급사 결제기간 연장·L/C → O/A","extending standard payment terms from 60 to 90 days from the bill of lading date and replacing documentary letters of credit with open account terms for suppliers representing approximately 35% of our purchases.","[H3] p.5","hi"],
+ ["⑦ 결제조건","매입채무 지급 지연","Creditor days increased to 88 (2025: 62).","[H3] p.5","hi"],
+ ["⑦ 결제조건","결제기간 연장이 공급망금융에 기댐","Certain suppliers agreed to extended payment terms on the basis that early payment would be available under the programme.","[H8] 주석 16 p.31","hi"],
+ ["⑦ 결제조건","결제조건 유지가 계속기업 전제","that current supplier payment terms are maintained.","[H8] 주석 2 p.21","hi"],
+ ["⑦ 결제조건","최대 고객 결제기간 90일로 연장","mainly reflecting the move of our largest customer to 90-day payment terms from January 2026","[H3] p.5","mid"],
+ ["기타","매출채권 연체 증가","Trade receivables more than 60 days past due were £2.6 million (2025: £0.9 million).","[H8] 주석 13 p.28","mid"],
+ ["기타","고객 집중 심화","Our largest customer accounted for 31% of revenue (2025: 24%) and our three largest customers for 52% (2025: 44%).","[H4] p.7","mid"],
+ ["기타","배당 제한","(iv) no dividends may be paid until the facility is refinanced.","[H8] 주석 15 p.30","lo"]
+];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const tbody=document.getElementById("sig");
+function render(f){tbody.innerHTML=sig.filter(r=>f==="all"||r[4]===f).map(([t,s,q,l,v])=>`<tr class="sev-${v}"><td class="sig">${s}<small>${t}</small></td><td class="q">"${esc(q)}"</td><td class="loc">${l}</td><td><span class="pill ${v}">${SEV[v]}</span></td></tr>`).join("");}
+render("all");
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));render(b.dataset.f);}));
+
+const mit=[
+ ["모회사 £4.0m 증자","On 5 September 2026, Altmoor Holdings Ltd, the Company's parent company, subscribed £4.0 million in cash for 4,000,000 new ordinary shares of £1 each.","[H8] 주석 24 p.34","공급망금융 초과분 £4.6m보다 작음. 이사회는 이를 반영하고도 불확실성을 명시"],
+ ["감사의견 적정","Our opinion is not modified in respect of this matter.","[H5] p.14","회계 처리가 적정하다는 뜻이며 지급 능력을 보증하지 않음"],
+ ["은행의 약정 위반 면제","On 12 May 2026 the bank agreed to waive the covenant breach for the March and June 2026 test dates","[H3] p.5","한도 축소·금리 인상 등 조건 강화"],
+ ["기본 시나리오상 한도 내 운영","In the base case the Company operates within its facilities","[H8] 주석 2 p.21","최저 여유 £0.9m, 매출 5% 하락 시 약정 미충족"],
+ ["매출채권 신용보험","91% of gross trade receivables (2025: 89%) were covered by trade credit insurance","[H8] 주석 13 p.28","Halden의 매출채권 보호이며 우리 수출채권은 보호하지 않음"],
+ ["대손 규모 작음","impairment losses recognised on trade receivables were £0.1 million (2025: £0.1 million).","[H8] 주석 13 p.28","60일 초과 연체는 약 2.9배 증가"],
+ ["자본 양(+), 자본잠식 없음","Net assets | 21,110 | 22,880","[H7] p.19","재고 £19.5m·무형자산 £4.0m 비중이 큼"],
+ ["업황 요인 설명","as destocking by automotive and general engineering customers continued through most of the year.","[H1] p.3","회사 측 설명이며 회복 시점은 제시되지 않음"]
+];
+document.getElementById("mit").innerHTML=mit.map(([a,q,l,lim])=>`<tr class="sev-lo"><td class="sig">${a}</td><td class="q">"${esc(q)}"</td><td class="loc">${l}</td><td class="lim">${lim}</td></tr>`).join("");
+</script>
