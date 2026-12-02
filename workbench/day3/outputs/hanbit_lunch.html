@@ -44,6 +44,41 @@ details { font-size:14px; color:var(--sub); }
 table { border-collapse:collapse; width:100%; font-size:14px; }
 td, th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:left; }
 td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
+
+.week { display:grid; gap:12px; grid-template-columns:1fr; }
+@media (min-width: 900px) { .week { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
+.day { position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px;
+       display:flex; flex-direction:column; gap:6px; min-width:0; }
+.day.hi { border:2px solid var(--accent); }
+.day.lo { border:2px solid var(--warn); }
+.day .tag { align-self:flex-start; font-size:14px; font-weight:700; padding:1px 10px; border-radius:999px; color:#fff; background:var(--accent); }
+.day.lo .tag { background:var(--warn); }
+.day .when { font-size:15px; color:var(--sub); }
+.day .when b { color:var(--ink); font-size:17px; }
+.day .big { font-size:44px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+.day .big small { font-size:18px; font-weight:500; margin-left:2px; }
+.day .prep { font-size:16px; }
+.day .prep b { font-size:20px; }
+.day .fx { font-size:14px; color:var(--sub); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:14px; padding:1px 8px; border-radius:6px; background:#eef0f3; color:var(--ink); }
+.day .cmt { margin:4px 0 0; font-size:14px; color:var(--sub); }
+
+.models { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-bottom:12px; }
+.mcard { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.mcard.picked { border:2px solid var(--accent); }
+.mcard .mname { display:block; font-weight:700; }
+.mcard b { display:block; font-size:32px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.mcard b small { font-size:15px; font-weight:400; margin-left:4px; color:var(--sub); }
+.mcard .msub { font-size:14px; color:var(--sub); }
+.mcard.picked .msub { color:var(--accent); font-weight:700; }
+.vs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.vs > div { min-width:0; }
+.vs .who { display:block; font-size:14px; color:var(--sub); }
+.vs b { display:block; font-size:28px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.vs .unit { font-size:14px; color:var(--sub); }
+.marks { margin:0; padding-left:18px; font-size:15px; }
+.marks li { margin:2px 0; }
 </style>
 </head>
 <body>
@@ -52,6 +87,104 @@ td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
   <h1>한빛식당 밥 예보</h1>
   <p>(가상) 한빛정밀(주) 본사 구내식당 · 기록 기간 2025-10-01 – 2026-10-15 · 만든 사람 총무팀 최 대리(가상)</p>
 </header>
+
+<section id="nextweek">
+  <h2>다음 주 예보</h2>
+  <p class="lead">2026-10-19 – 2026-10-23 · 우리 예보관(선형 회귀)에게 물었습니다. 준비 인분 = 예보 + 10인분. 준비량은 영양사님이 정하십니다.</p>
+  <div class="week">
+    <article class="day">
+      
+      <div class="when"><b>10/19</b> 월요일</div>
+      <div class="big">332<small>명</small></div>
+      <div class="prep">준비 <b>342</b>인분</div>
+      <div class="fx">영양사님 공식이면 341인분</div>
+      <div class="chips"><span class="chip">맑음</span><span class="chip">제육볶음</span></div>
+      <p class="cmt">영양사님, 월요일 · 맑음, 메뉴는 제육볶음입니다. 특별한 일정은 없습니다. 준비 342인분은 영양사님 공식(341인분)보다 1인분 많습니다.</p>
+    </article>
+    <article class="day">
+      
+      <div class="when"><b>10/20</b> 화요일</div>
+      <div class="big">296<small>명</small></div>
+      <div class="prep">준비 <b>306</b>인분</div>
+      <div class="fx">영양사님 공식이면 277인분</div>
+      <div class="chips"><span class="chip">흐림</span><span class="chip">샐러드</span><span class="chip">외부 손님 방문</span></div>
+      <p class="cmt">영양사님, 화요일 · 흐림, 메뉴는 샐러드입니다. 외부 손님 방문 일정이 있어 출근 예정이 472명입니다. 공식은 샐러드라 0.9배로 잡은 값입니다. 준비 306인분은 영양사님 공식(277인분)보다 29인분 많습니다.</p>
+    </article>
+    <article class="day hi">
+      <span class="tag">이번 주 가장 많은 날</span>
+      <div class="when"><b>10/21</b> 수요일</div>
+      <div class="big">370<small>명</small></div>
+      <div class="prep">준비 <b>380</b>인분</div>
+      <div class="fx">영양사님 공식이면 357인분</div>
+      <div class="chips"><span class="chip">비</span><span class="chip">카레</span></div>
+      <p class="cmt">영양사님, 수요일 · 비, 메뉴는 카레입니다. 비 오는 날은 맑은 날보다 출근 100명당 8.1명 더 오셨습니다. 공식은 카레라 1.1배로 잡은 값입니다. 준비 380인분은 영양사님 공식(357인분)보다 23인분 많습니다.</p>
+    </article>
+    <article class="day">
+      
+      <div class="when"><b>10/22</b> 목요일</div>
+      <div class="big">322<small>명</small></div>
+      <div class="prep">준비 <b>332</b>인분</div>
+      <div class="fx">영양사님 공식이면 329인분</div>
+      <div class="chips"><span class="chip">맑음</span><span class="chip">생선구이</span><span class="chip">전사 교육</span></div>
+      <p class="cmt">영양사님, 목요일 · 맑음, 메뉴는 생선구이입니다. 전사 교육 일정이 있어 출근 예정이 515명입니다. 준비 332인분은 영양사님 공식(329인분)보다 3인분 많습니다.</p>
+    </article>
+    <article class="day lo">
+      <span class="tag">이번 주 가장 적은 날</span>
+      <div class="when"><b>10/23</b> 금요일</div>
+      <div class="big">251<small>명</small></div>
+      <div class="prep">준비 <b>261</b>인분</div>
+      <div class="fx">영양사님 공식이면 303인분</div>
+      <div class="chips"><span class="chip">맑음</span><span class="chip">돈가스</span><span class="chip">월급날</span></div>
+      <p class="cmt">영양사님, 금요일 · 맑음, 메뉴는 돈가스입니다. 금요일은 월–목보다 100명당 9.6명 덜 오셨습니다. 월급날이라 보통 날보다 100명당 11.4명 덜 오셨던 날입니다. 공식은 돈가스라 1.1배로 잡은 값입니다. 준비 261인분은 영양사님 공식(303인분)보다 42인분 적습니다.</p>
+    </article>
+  </div>
+</section>
+
+<section id="scorecard">
+  <h2>예보 성적표</h2>
+  <p class="lead">2026-09-14 전 226일로 배우고, 그 뒤 20일(2026-09-14 – 2026-10-15)로 시험했습니다. 시험 기간은 배울 때 쓰지 않았습니다.</p>
+  <div class="models">
+    <div class="mcard picked">
+      <span class="mname">선형 회귀</span>
+      <b>7.4<small>인분</small></b>
+      <span class="msub">하루 평균 차이 · 우리 예보관</span>
+    </div>
+    <div class="mcard">
+      <span class="mname">LightGBM</span>
+      <b>9.1<small>인분</small></b>
+      <span class="msub">하루 평균 차이</span>
+    </div>
+  </div>
+  <p class="say"><b>선형 회귀</b>가 LightGBM보다 하루 평균 1.7인분 덜 틀려 '우리 예보관'으로 골랐습니다.
+  복잡한 쪽이 늘 이기지는 않는다 — 시험으로 고른다. (예보관 설정은 모두 같은 결과를 보려고 고정)</p>
+
+  <article class="card wide" style="margin-top:16px">
+    <span class="no">시험 20일 — 실제 · 우리 예보관(선형 회귀) · 영양사님 공식</span>
+    <div class="chart" style="height:300px"><canvas id="testline" aria-label="시험 기간 실제 식수와 예보 비교"></canvas></div>
+    <ul class="marks"><li><b>09/23</b> 추석 연휴 전날 · 돈가스 — 실제 226명 · AI 예보 225명 · 공식 359인분</li><li><b>09/30</b> 비 오는 수요일 · 카레 — 실제 369명 · AI 예보 373명 · 공식 326인분</li></ul>
+    <details><summary>표로 보기</summary><table><tr><th>날짜</th><th>메뉴</th><th class="r">실제</th><th class="r">AI 예보</th><th class="r">공식</th></tr><tr><td>09-14(월)</td><td>짜장</td><td class='r'>327</td><td class='r'>338</td><td class='r'>333</td></tr><tr><td>09-15(화)</td><td>치킨마요</td><td class='r'>318</td><td class='r'>332</td><td class='r'>331</td></tr><tr><td>09-16(수)</td><td>제육볶음</td><td class='r'>342</td><td class='r'>359</td><td class='r'>320</td></tr><tr><td>09-17(목)</td><td>김치찌개</td><td class='r'>366</td><td class='r'>358</td><td class='r'>330</td></tr><tr><td>09-18(금)</td><td>샐러드</td><td class='r'>220</td><td class='r'>215</td><td class='r'>265</td></tr><tr><td>09-21(월)</td><td>돈가스</td><td class='r'>354</td><td class='r'>357</td><td class='r'>372</td></tr><tr><td>09-22(화)</td><td>카레</td><td class='r'>340</td><td class='r'>347</td><td class='r'>359</td></tr><tr><td>09-23(수)</td><td>돈가스</td><td class='r'>226</td><td class='r'>225</td><td class='r'>359</td></tr><tr><td>09-28(월)</td><td>김치찌개</td><td class='r'>349</td><td class='r'>361</td><td class='r'>335</td></tr><tr><td>09-29(화)</td><td>국수</td><td class='r'>319</td><td class='r'>317</td><td class='r'>323</td></tr><tr><td>09-30(수)</td><td>카레</td><td class='r'>369</td><td class='r'>373</td><td class='r'>326</td></tr><tr><td>10-01(목)</td><td>짜장</td><td class='r'>307</td><td class='r'>309</td><td class='r'>337</td></tr><tr><td>10-02(금)</td><td>국수</td><td class='r'>278</td><td class='r'>285</td><td class='r'>272</td></tr><tr><td>10-06(화)</td><td>생선구이</td><td class='r'>284</td><td class='r'>279</td><td class='r'>327</td></tr><tr><td>10-07(수)</td><td>돈가스</td><td class='r'>333</td><td class='r'>334</td><td class='r'>345</td></tr><tr><td>10-08(목)</td><td>제육볶음</td><td class='r'>314</td><td class='r'>325</td><td class='r'>336</td></tr><tr><td>10-12(월)</td><td>치킨마요</td><td class='r'>334</td><td class='r'>346</td><td class='r'>344</td></tr><tr><td>10-13(화)</td><td>생선구이</td><td class='r'>289</td><td class='r'>303</td><td class='r'>315</td></tr><tr><td>10-14(수)</td><td>카레</td><td class='r'>370</td><td class='r'>371</td><td class='r'>349</td></tr><tr><td>10-15(목)</td><td>비빔밥</td><td class='r'>330</td><td class='r'>342</td><td class='r'>332</td></tr></table></details>
+  </article>
+
+  <div class="grid" style="margin-top:16px">
+    <article class="card">
+      <span class="no">하루 평균 몇 인분 차이(예보 vs 실제)</span>
+      <div class="vs"><div><span class="who">AI</span><b>7.4</b><span class="unit">인분</span></div>
+      <div><span class="who">영양사님 공식</span><b>26.2</b><span class="unit">인분</span></div></div>
+    </article>
+    <article class="card">
+      <span class="no">남은 밥(20일 합계)</span>
+      <div class="vs"><div><span class="who">AI 준비(예보 + 10)</span><b>305</b><span class="unit">인분 · 1,371,827원</span></div>
+      <div><span class="who">영양사님 공식</span><b>381</b><span class="unit">인분 · 1,716,413원</span></div></div>
+    </article>
+    <article class="card">
+      <span class="no">모자란 밥(= 컵라면을 드신 분)</span>
+      <div class="vs"><div><span class="who">AI 준비(예보 + 10)</span><b>0</b><span class="unit">인분 · 모자란 날 0일</span></div>
+      <div><span class="who">영양사님 공식</span><b>143</b><span class="unit">인분 · 모자란 날 6일</span></div></div>
+    </article>
+  </div>
+  <p class="foot">AI 준비 = 우리 예보관의 예보 + 10인분, 영양사님 준비 = 공식(그날 전 같은 요일 4번의 평균 × 돈가스 · 카레 1.1 / 샐러드 0.9 / 나머지 1.0).
+  남은 밥 = 준비 − 실제, 모자란 밥 = 실제 − 준비(0보다 작으면 0). 1인분 원가 4,500원(가정).</p>
+</section>
 
 <section id="beliefs">
   <h2>영양사님 감 검증</h2>
@@ -129,7 +262,7 @@ td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
 </section>
 </div>
 
-<script type="application/json" id="page-data">{"beliefs": [{"belief": "비 오는 날엔 다들 구내식당으로 와요. 우산 쓰고 나가기 귀찮거든요.", "days": [50, 94], "gap": 8.1, "kind": "pair", "labels": ["비 오는 날", "맑은 날"], "no": 1, "note": "", "values": [73.4, 65.3], "verdict": "맞음"}, {"belief": "금요일 점심은 썰렁해요. 다들 밖에서 맛있는 거 먹고 싶어 하죠.", "days": [38, 167], "gap": 9.6, "kind": "pair", "labels": ["금요일", "월–목"], "no": 2, "note": "", "values": [60.0, 69.6], "verdict": "맞음"}, {"belief": "돈가스 데이가 최고 인기예요. 돈가스 나오는 날은 무조건 넉넉히!", "days": [21, 19, 23, 18, 24, 21, 26, 24, 15, 14], "dk_rank": 2, "dk_value": 72.1, "kind": "menu", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "no": 3, "second": "돈가스", "second_value": 72.1, "top": "카레", "top_value": 72.3, "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0], "verdict": "반만"}, {"belief": "여름에 더우면 덜 와요. 다들 시원한 냉면집으로 가는 것 같아요.", "days": [20, 44], "gap": 2.7, "kind": "pair", "labels": ["31도 이상", "25도 이상 31도 미만"], "no": 4, "note": "31도 이상인 날 20일", "values": [72.8, 70.1], "verdict": "틀림"}, {"belief": "월요일엔 입맛이 없어서 적게 와요. 주말 지나고 다들 기운이 없잖아요.", "days": [41, 126], "gap": 2.8, "kind": "pair", "labels": ["월요일", "화–목"], "no": 5, "note": "", "values": [71.7, 68.9], "verdict": "틀림"}], "charts": [{"colors": ["#1d5fbf", "#c9ced5"], "id": "belief1", "labels": ["비 오는 날", "맑은 날"], "type": "pair", "values": [73.4, 65.3]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief2", "labels": ["금요일", "월–목"], "type": "pair", "values": [60.0, 69.6]}, {"colors": ["#c9ced5", "#1d5fbf", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5"], "id": "belief3", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "type": "menu", "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief4", "labels": ["31도 이상", "25도 이상 31도 미만"], "type": "pair", "values": [72.8, 70.1]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief5", "labels": ["월요일", "화–목"], "type": "pair", "values": [71.7, 68.9]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "payday", "labels": ["월급날", "보통 날"], "type": "pair", "values": [56.4, 67.8]}], "payday": {"belief": "월급날(월급날인 날 모두) vs 보통 날(행사 없고 월급날 아닌 날)", "days": [12, 205], "finding": "월급날에 덜 옴", "gap": 11.4, "kind": "pair", "labels": ["월급날", "보통 날"], "no": 0, "values": [56.4, 67.8], "verdict": "메모에 없음"}, "period": ["2025-10-01", "2026-10-15"], "threshold": 2.0}</script>
+<script type="application/json" id="page-data">{"beliefs": [{"belief": "비 오는 날엔 다들 구내식당으로 와요. 우산 쓰고 나가기 귀찮거든요.", "days": [50, 94], "gap": 8.1, "kind": "pair", "labels": ["비 오는 날", "맑은 날"], "no": 1, "note": "", "values": [73.4, 65.3], "verdict": "맞음"}, {"belief": "금요일 점심은 썰렁해요. 다들 밖에서 맛있는 거 먹고 싶어 하죠.", "days": [38, 167], "gap": 9.6, "kind": "pair", "labels": ["금요일", "월–목"], "no": 2, "note": "", "values": [60.0, 69.6], "verdict": "맞음"}, {"belief": "돈가스 데이가 최고 인기예요. 돈가스 나오는 날은 무조건 넉넉히!", "days": [21, 19, 23, 18, 24, 21, 26, 24, 15, 14], "dk_rank": 2, "dk_value": 72.1, "kind": "menu", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "no": 3, "second": "돈가스", "second_value": 72.1, "top": "카레", "top_value": 72.3, "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0], "verdict": "반만"}, {"belief": "여름에 더우면 덜 와요. 다들 시원한 냉면집으로 가는 것 같아요.", "days": [20, 44], "gap": 2.7, "kind": "pair", "labels": ["31도 이상", "25도 이상 31도 미만"], "no": 4, "note": "31도 이상인 날 20일", "values": [72.8, 70.1], "verdict": "틀림"}, {"belief": "월요일엔 입맛이 없어서 적게 와요. 주말 지나고 다들 기운이 없잖아요.", "days": [41, 126], "gap": 2.8, "kind": "pair", "labels": ["월요일", "화–목"], "no": 5, "note": "", "values": [71.7, 68.9], "verdict": "틀림"}], "charts": [{"colors": ["#1d5fbf", "#c9ced5"], "id": "belief1", "labels": ["비 오는 날", "맑은 날"], "type": "pair", "values": [73.4, 65.3]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief2", "labels": ["금요일", "월–목"], "type": "pair", "values": [60.0, 69.6]}, {"colors": ["#c9ced5", "#1d5fbf", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5"], "id": "belief3", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "type": "menu", "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief4", "labels": ["31도 이상", "25도 이상 31도 미만"], "type": "pair", "values": [72.8, 70.1]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief5", "labels": ["월요일", "화–목"], "type": "pair", "values": [71.7, 68.9]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "payday", "labels": ["월급날", "보통 날"], "type": "pair", "values": [56.4, 67.8]}], "next_week": {"days": [{"attend": 468, "comment": "영양사님, 월요일 · 맑음, 메뉴는 제육볶음입니다. 특별한 일정은 없습니다. 준비 342인분은 영양사님 공식(341인분)보다 1인분 많습니다.", "date": "2026-10-19", "diff": 1, "event": "", "forecast": 332, "formula": 341, "menu": "제육볶음", "payday": 0, "prep": 342, "raw": 331.88, "tag": "", "temp": 18, "weather": "맑음", "weekday": "월"}, {"attend": 472, "comment": "영양사님, 화요일 · 흐림, 메뉴는 샐러드입니다. 외부 손님 방문 일정이 있어 출근 예정이 472명입니다. 공식은 샐러드라 0.9배로 잡은 값입니다. 준비 306인분은 영양사님 공식(277인분)보다 29인분 많습니다.", "date": "2026-10-20", "diff": 29, "event": "외부 손님 방문", "forecast": 296, "formula": 277, "menu": "샐러드", "payday": 0, "prep": 306, "raw": 296.36, "tag": "", "temp": 17, "weather": "흐림", "weekday": "화"}, {"attend": 470, "comment": "영양사님, 수요일 · 비, 메뉴는 카레입니다. 비 오는 날은 맑은 날보다 출근 100명당 8.1명 더 오셨습니다. 공식은 카레라 1.1배로 잡은 값입니다. 준비 380인분은 영양사님 공식(357인분)보다 23인분 많습니다.", "date": "2026-10-21", "diff": 23, "event": "", "forecast": 370, "formula": 357, "menu": "카레", "payday": 0, "prep": 380, "raw": 370.21, "tag": "이번 주 가장 많은 날", "temp": 15, "weather": "비", "weekday": "수"}, {"attend": 515, "comment": "영양사님, 목요일 · 맑음, 메뉴는 생선구이입니다. 전사 교육 일정이 있어 출근 예정이 515명입니다. 준비 332인분은 영양사님 공식(329인분)보다 3인분 많습니다.", "date": "2026-10-22", "diff": 3, "event": "전사 교육", "forecast": 322, "formula": 329, "menu": "생선구이", "payday": 0, "prep": 332, "raw": 321.78, "tag": "", "temp": 19, "weather": "맑음", "weekday": "목"}, {"attend": 458, "comment": "영양사님, 금요일 · 맑음, 메뉴는 돈가스입니다. 금요일은 월–목보다 100명당 9.6명 덜 오셨습니다. 월급날이라 보통 날보다 100명당 11.4명 덜 오셨던 날입니다. 공식은 돈가스라 1.1배로 잡은 값입니다. 준비 261인분은 영양사님 공식(303인분)보다 42인분 적습니다.", "date": "2026-10-23", "diff": -42, "event": "", "forecast": 251, "formula": 303, "menu": "돈가스", "payday": 1, "prep": 261, "raw": 251.04, "tag": "이번 주 가장 적은 날", "temp": 20, "weather": "맑음", "weekday": "금"}], "hi": "2026-10-21", "lo": "2026-10-23", "model": "선형 회귀"}, "payday": {"belief": "월급날(월급날인 날 모두) vs 보통 날(행사 없고 월급날 아닌 날)", "days": [12, 205], "finding": "월급날에 덜 옴", "gap": 11.4, "kind": "pair", "labels": ["월급날", "보통 날"], "no": 0, "values": [56.4, 67.8], "verdict": "메모에 없음"}, "period": ["2025-10-01", "2026-10-15"], "test": {"ai": {"left": 304.8503455226353, "left_won": 1371826.5548518586, "short": 0.0, "short_days": 0}, "chosen": "선형 회귀", "formula": {"left": 381.42500000000007, "left_won": 1716412.5000000002, "short": 142.625, "short_days": 6}, "mae": {"ai": 7.4, "formula": 26.2}, "scores": {"LightGBM": 9.1, "선형 회귀": 7.4}, "test_days": 20, "test_period": ["2026-09-14", "2026-10-15"], "train_days": 226}, "test_line": {"actual": [327, 318, 342, 366, 220, 354, 340, 226, 349, 319, 369, 307, 278, 284, 333, 314, 334, 289, 370, 330], "ai": [337.9, 332.4, 359.3, 358.3, 214.6, 356.8, 346.8, 224.5, 360.6, 317.0, 372.6, 308.8, 284.9, 278.7, 333.8, 325.3, 346.0, 302.8, 370.8, 341.9], "chosen": "선형 회귀", "formula": [332.5, 331.0, 319.8, 329.8, 264.8, 371.8, 358.6, 358.6, 334.8, 323.0, 325.9, 337.0, 272.0, 327.0, 344.9, 336.2, 344.0, 315.2, 349.2, 331.8], "labels": ["09/14(월)", "09/15(화)", "09/16(수)", "09/17(목)", "09/18(금)", "09/21(월)", "09/22(화)", "09/23(수)", "09/28(월)", "09/29(화)", "09/30(수)", "10/01(목)", "10/02(금)", "10/06(화)", "10/07(수)", "10/08(목)", "10/12(월)", "10/13(화)", "10/14(수)", "10/15(목)"], "marks": ["", "", "", "", "", "", "", "09/23", "", "", "09/30", "", "", "", "", "", "", "", "", ""]}, "threshold": 2.0}</script>
 <script>
 (function () {
   const DATA = JSON.parse(document.getElementById('page-data').textContent);
@@ -155,6 +288,46 @@ td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
         }
       }
     });
+  });
+
+  // 예보 성적표 — 시험 기간 선 그래프
+  const T = DATA.test_line;
+  const markLines = {
+    id: 'markLines',
+    afterDatasetsDraw: function (chart) {
+      const ctx = chart.ctx, x = chart.scales.x, area = chart.chartArea;
+      ctx.save();
+      T.marks.forEach(function (m, i) {
+        if (!m) return;
+        const px = x.getPixelForValue(i);
+        ctx.strokeStyle = '#c2410c'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = '#c2410c'; ctx.font = "700 14px 'Noto Sans KR', sans-serif";
+        ctx.textAlign = px > area.right - 40 ? 'right' : 'left';
+        ctx.fillText(m, px + (ctx.textAlign === 'left' ? 4 : -4), area.top + 14);
+      });
+      ctx.restore();
+    }
+  };
+  const lineEl = document.getElementById('testline');
+  if (lineEl) new Chart(lineEl, {
+    type: 'line',
+    data: { labels: T.labels, datasets: [
+      { label: '실제', data: T.actual, borderColor: '#1c2026', backgroundColor: '#1c2026', borderWidth: 2, pointRadius: 3 },
+      { label: '우리 예보관(' + T.chosen + ')', data: T.ai, borderColor: '#1d5fbf', backgroundColor: '#1d5fbf', borderWidth: 2, pointRadius: 3 },
+      { label: '영양사님 공식', data: T.formula, borderColor: '#8a929c', backgroundColor: '#8a929c', borderWidth: 2, borderDash: [6, 4], pointRadius: 3 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, boxHeight: 2 } },
+        tooltip: { callbacks: { label: function (c) { return c.dataset.label + ' ' + Math.round(c.parsed.y) + '명'; } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 8 } },
+        y: { grid: { color: '#eceef1' }, border: { display: false } }
+      }
+    },
+    plugins: [markLines]
   });
 })();
 </script>
