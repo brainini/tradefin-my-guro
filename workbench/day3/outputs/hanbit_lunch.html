@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한빛식당 밥 예보</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root { --bg:#f4f5f7; --card:#fff; --ink:#1c2026; --sub:#5b6470; --line:#e3e6ea;
+        --accent:#1d5fbf; --warn:#c2410c; --gray:#8a929c; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans KR',sans-serif;
+        font-size:16px; line-height:1.6; word-break:keep-all; overflow-wrap:break-word; }
+.wrap { max-width:1080px; margin:0 auto; padding:24px 16px 48px; }
+header h1 { margin:0 0 4px; font-size:28px; letter-spacing:-0.02em; }
+header p { margin:0; color:var(--sub); font-size:15px; }
+section { margin-top:32px; }
+section > h2 { font-size:21px; margin:0 0 4px; }
+section > .lead { margin:0 0 16px; color:var(--sub); font-size:15px; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px;
+         display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card.wide { grid-column:1 / -1; }
+.card .top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.card .no { font-size:14px; color:var(--sub); }
+.card .belief { margin:0; font-size:16px; font-weight:500; }
+.badge { flex:none; font-size:14px; font-weight:700; padding:2px 10px; border-radius:999px; color:#fff; white-space:nowrap; }
+.b-맞음 { background:var(--accent); }
+.b-반만 { background:var(--gray); }
+.b-틀림 { background:var(--warn); }
+.b-메모에없음 { background:#fff; color:var(--sub); border:1px solid var(--gray); }
+.nums { display:flex; gap:12px; flex-wrap:wrap; }
+.num { flex:1 1 120px; }
+.num b { display:block; font-size:26px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.num span { font-size:14px; color:var(--sub); }
+.chart { position:relative; width:100%; }
+.say { margin:0; font-size:15px; color:var(--sub); }
+.foot { margin-top:16px; font-size:14px; color:var(--sub); }
+details { font-size:14px; color:var(--sub); }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+td, th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:left; }
+td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="head">
+  <h1>한빛식당 밥 예보</h1>
+  <p>(가상) 한빛정밀(주) 본사 구내식당 · 기록 기간 2025-10-01 – 2026-10-15 · 만든 사람 총무팀 최 대리(가상)</p>
+</header>
+
+<section id="beliefs">
+  <h2>영양사님 감 검증</h2>
+  <p class="lead">출근 인원이 다른 날도 견줄 수 있게 '출근 100명당 식수'(식수 ÷ 출근예정 × 100)로 비교했습니다.
+  행사가 없고 월급날이 아닌 날 205일만 썼습니다. 100명당 2명 이상 차이 나면 '차이 있음'으로 봅니다(사람이 정한 선).</p>
+  <div class="grid">
+<article class="card ">
+  <div class="top"><span class="no">믿음 1</span><span class="badge b-맞음">맞음</span></div>
+  <p class="belief">비 오는 날엔 다들 구내식당으로 와요. 우산 쓰고 나가기 귀찮거든요.</p>
+  <div class="nums">
+    <div class="num"><b>73.4</b><span>비 오는 날 · 50일</span></div>
+    <div class="num"><b>65.3</b><span>맑은 날 · 94일</span></div>
+  </div>
+  <div class="chart" style="height:120px"><canvas id="belief1" aria-label="비 오는 날 73.4, 맑은 날 65.3"></canvas></div>
+  <p class="say">100명당 8.1명 차이 — 믿음대로 차이가 있습니다.</p>
+  <details><summary>표로 보기</summary><table><tr><th>구분</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>비 오는 날</td><td class='r'>73.4</td><td class='r'>50일</td></tr><tr><td>맑은 날</td><td class='r'>65.3</td><td class='r'>94일</td></tr></table></details>
+</article>
+<article class="card ">
+  <div class="top"><span class="no">믿음 2</span><span class="badge b-맞음">맞음</span></div>
+  <p class="belief">금요일 점심은 썰렁해요. 다들 밖에서 맛있는 거 먹고 싶어 하죠.</p>
+  <div class="nums">
+    <div class="num"><b>60.0</b><span>금요일 · 38일</span></div>
+    <div class="num"><b>69.6</b><span>월–목 · 167일</span></div>
+  </div>
+  <div class="chart" style="height:120px"><canvas id="belief2" aria-label="금요일 60.0, 월–목 69.6"></canvas></div>
+  <p class="say">100명당 9.6명 차이 — 믿음대로 차이가 있습니다.</p>
+  <details><summary>표로 보기</summary><table><tr><th>구분</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>금요일</td><td class='r'>60.0</td><td class='r'>38일</td></tr><tr><td>월–목</td><td class='r'>69.6</td><td class='r'>167일</td></tr></table></details>
+</article>
+<article class="card">
+  <div class="top"><span class="no">믿음 3</span><span class="badge b-반만">반만</span></div>
+  <p class="belief">돈가스 데이가 최고 인기예요. 돈가스 나오는 날은 무조건 넉넉히!</p>
+  <div class="nums">
+    <div class="num"><b>72.1</b><span>돈가스 · 2등</span></div>
+    <div class="num"><b>72.3</b><span>카레 · 1등</span></div>
+  </div>
+  <div class="chart" style="height:370px"><canvas id="belief3" aria-label="메뉴별 출근 100명당 식수"></canvas></div>
+  <p class="say">1등은 카레(72.3명). 돈가스는 2등(72.1명), 1등과 0.2명 차이.</p>
+  <details><summary>표로 보기</summary><table><tr><th>메뉴</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>카레</td><td class='r'>72.3</td><td class='r'>21일</td></tr><tr><td>돈가스</td><td class='r'>72.1</td><td class='r'>19일</td></tr><tr><td>치킨마요</td><td class='r'>71.1</td><td class='r'>23일</td></tr><tr><td>제육볶음</td><td class='r'>69.6</td><td class='r'>18일</td></tr><tr><td>김치찌개</td><td class='r'>68.7</td><td class='r'>24일</td></tr><tr><td>비빔밥</td><td class='r'>67.7</td><td class='r'>21일</td></tr><tr><td>짜장</td><td class='r'>67.4</td><td class='r'>26일</td></tr><tr><td>국수</td><td class='r'>66.1</td><td class='r'>24일</td></tr><tr><td>생선구이</td><td class='r'>63.3</td><td class='r'>15일</td></tr><tr><td>샐러드</td><td class='r'>55.0</td><td class='r'>14일</td></tr></table></details>
+</article>
+<article class="card ">
+  <div class="top"><span class="no">믿음 4</span><span class="badge b-틀림">틀림</span></div>
+  <p class="belief">여름에 더우면 덜 와요. 다들 시원한 냉면집으로 가는 것 같아요.</p>
+  <div class="nums">
+    <div class="num"><b>72.8</b><span>31도 이상 · 20일</span></div>
+    <div class="num"><b>70.1</b><span>25도 이상 31도 미만 · 44일</span></div>
+  </div>
+  <div class="chart" style="height:120px"><canvas id="belief4" aria-label="31도 이상 72.8, 25도 이상 31도 미만 70.1"></canvas></div>
+  <p class="say">100명당 2.7명 차이 — 믿음과 반대로 차이가 있습니다. · 31도 이상인 날 20일</p>
+  <details><summary>표로 보기</summary><table><tr><th>구분</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>31도 이상</td><td class='r'>72.8</td><td class='r'>20일</td></tr><tr><td>25도 이상 31도 미만</td><td class='r'>70.1</td><td class='r'>44일</td></tr></table></details>
+</article>
+<article class="card ">
+  <div class="top"><span class="no">믿음 5</span><span class="badge b-틀림">틀림</span></div>
+  <p class="belief">월요일엔 입맛이 없어서 적게 와요. 주말 지나고 다들 기운이 없잖아요.</p>
+  <div class="nums">
+    <div class="num"><b>71.7</b><span>월요일 · 41일</span></div>
+    <div class="num"><b>68.9</b><span>화–목 · 126일</span></div>
+  </div>
+  <div class="chart" style="height:120px"><canvas id="belief5" aria-label="월요일 71.7, 화–목 68.9"></canvas></div>
+  <p class="say">100명당 2.8명 차이 — 믿음과 반대로 차이가 있습니다.</p>
+  <details><summary>표로 보기</summary><table><tr><th>구분</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>월요일</td><td class='r'>71.7</td><td class='r'>41일</td></tr><tr><td>화–목</td><td class='r'>68.9</td><td class='r'>126일</td></tr></table></details>
+</article>
+<article class="card ">
+  <div class="top"><span class="no">메모에 없던 규칙</span><span class="badge b-메모에없음">메모에 없음</span></div>
+  <p class="belief">월급날(월급날인 날 모두) vs 보통 날(행사 없고 월급날 아닌 날)</p>
+  <div class="nums">
+    <div class="num"><b>56.4</b><span>월급날 · 12일</span></div>
+    <div class="num"><b>67.8</b><span>보통 날 · 205일</span></div>
+  </div>
+  <div class="chart" style="height:120px"><canvas id="payday" aria-label="월급날 56.4, 보통 날 67.8"></canvas></div>
+  <p class="say">100명당 11.4명 차이 — 월급날에 덜 옴.</p>
+  <details><summary>표로 보기</summary><table><tr><th>구분</th><th class="r">100명당</th><th class="r">날 수</th></tr><tr><td>월급날</td><td class='r'>56.4</td><td class='r'>12일</td></tr><tr><td>보통 날</td><td class='r'>67.8</td><td class='r'>205일</td></tr></table></details>
+</article>
+  </div>
+  <p class="foot">배지: 맞음 = 믿음대로 2명 이상 차이 · 반만 = 차이 2명 안쪽 · 틀림 = 믿음과 반대로 2명 이상 차이. 숫자는 소수 첫째 자리까지 반올림했습니다.</p>
+</section>
+</div>
+
+<script type="application/json" id="page-data">{"beliefs": [{"belief": "비 오는 날엔 다들 구내식당으로 와요. 우산 쓰고 나가기 귀찮거든요.", "days": [50, 94], "gap": 8.1, "kind": "pair", "labels": ["비 오는 날", "맑은 날"], "no": 1, "note": "", "values": [73.4, 65.3], "verdict": "맞음"}, {"belief": "금요일 점심은 썰렁해요. 다들 밖에서 맛있는 거 먹고 싶어 하죠.", "days": [38, 167], "gap": 9.6, "kind": "pair", "labels": ["금요일", "월–목"], "no": 2, "note": "", "values": [60.0, 69.6], "verdict": "맞음"}, {"belief": "돈가스 데이가 최고 인기예요. 돈가스 나오는 날은 무조건 넉넉히!", "days": [21, 19, 23, 18, 24, 21, 26, 24, 15, 14], "dk_rank": 2, "dk_value": 72.1, "kind": "menu", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "no": 3, "second": "돈가스", "second_value": 72.1, "top": "카레", "top_value": 72.3, "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0], "verdict": "반만"}, {"belief": "여름에 더우면 덜 와요. 다들 시원한 냉면집으로 가는 것 같아요.", "days": [20, 44], "gap": 2.7, "kind": "pair", "labels": ["31도 이상", "25도 이상 31도 미만"], "no": 4, "note": "31도 이상인 날 20일", "values": [72.8, 70.1], "verdict": "틀림"}, {"belief": "월요일엔 입맛이 없어서 적게 와요. 주말 지나고 다들 기운이 없잖아요.", "days": [41, 126], "gap": 2.8, "kind": "pair", "labels": ["월요일", "화–목"], "no": 5, "note": "", "values": [71.7, 68.9], "verdict": "틀림"}], "charts": [{"colors": ["#1d5fbf", "#c9ced5"], "id": "belief1", "labels": ["비 오는 날", "맑은 날"], "type": "pair", "values": [73.4, 65.3]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief2", "labels": ["금요일", "월–목"], "type": "pair", "values": [60.0, 69.6]}, {"colors": ["#c9ced5", "#1d5fbf", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5", "#c9ced5"], "id": "belief3", "labels": ["카레", "돈가스", "치킨마요", "제육볶음", "김치찌개", "비빔밥", "짜장", "국수", "생선구이", "샐러드"], "type": "menu", "values": [72.3, 72.1, 71.1, 69.6, 68.7, 67.7, 67.4, 66.1, 63.3, 55.0]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief4", "labels": ["31도 이상", "25도 이상 31도 미만"], "type": "pair", "values": [72.8, 70.1]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "belief5", "labels": ["월요일", "화–목"], "type": "pair", "values": [71.7, 68.9]}, {"colors": ["#1d5fbf", "#c9ced5"], "id": "payday", "labels": ["월급날", "보통 날"], "type": "pair", "values": [56.4, 67.8]}], "payday": {"belief": "월급날(월급날인 날 모두) vs 보통 날(행사 없고 월급날 아닌 날)", "days": [12, 205], "finding": "월급날에 덜 옴", "gap": 11.4, "kind": "pair", "labels": ["월급날", "보통 날"], "no": 0, "values": [56.4, 67.8], "verdict": "메모에 없음"}, "period": ["2025-10-01", "2026-10-15"], "threshold": 2.0}</script>
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById('page-data').textContent);
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "'Noto Sans KR', sans-serif";
+  Chart.defaults.font.size = 14;
+  Chart.defaults.color = '#5b6470';
+  DATA.charts.forEach(function (c) {
+    const el = document.getElementById(c.id);
+    if (!el) return;
+    const max = Math.max.apply(null, c.values);
+    new Chart(el, {
+      type: 'bar',
+      data: { labels: c.labels, datasets: [{ data: c.values, backgroundColor: c.colors,
+               borderRadius: 4, borderSkipped: 'start', barThickness: c.type === 'menu' ? 18 : 22 }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: { label: function (ctx) { return '100명당 ' + ctx.parsed.x + '명'; } } } },
+        scales: {
+          x: { min: 0, suggestedMax: Math.ceil(max / 10) * 10, grid: { color: '#eceef1' }, border: { display: false } },
+          y: { grid: { display: false }, border: { display: false } }
+        }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
