@@ -22,7 +22,7 @@
       "callback": "+1-555-0100",
       "action": "권고(사람 승인 전): 평소대로 처리하고 메모만 남김",
       "notes": [],
-      "ai_note": "입금 계좌는 우리 계좌(끝자리 4417, Hangang Commercial Bank, Seoul)와 일치하고 변경·긴급·결제조건 변경 요구 없음. 합계 70,360달러는 월 매출 대비 크지만 기존 미결 청구서 5건의 정산(입금 통지)이라 7번 신호는 아님. 실제 입금 여부는 은행 내역으로 확인 필요.",
+      "ai_note": "입금 계좌가 우리 계좌(끝자리 4417, Hangang Commercial Bank, Seoul)와 일치하고 변경·긴급·결제조건 변경 요구 없음. 해당 신호 없음. 참고: 송금액 70,360달러는 월 매출(약 30,864달러)보다 크나 미결제 인보이스 5건 정산이라 신호로 보지 않음; 입금 도착 후 실제 입금·인보이스 합계 대조 권장.",
       "model": "sonnet"
     },
     {
@@ -45,7 +45,7 @@
           "name": "계좌 변경 요청",
           "score": 3,
           "by": "AI",
-          "evidence": "As instructed in your notice of Sep 28 about your new bank account",
+          "evidence": "As instructed in your notice of Sep 28 about your new bank account, we will remit the overdue USD 49,854.61 to the new account today.",
           "detail": ""
         },
         {
@@ -73,7 +73,7 @@
       "callback": "+886-2-5550-0100",
       "action": "권고(사람 승인 전): 답장 · 송금 · 선적 · 서류 인도를 멈추고, 등록 번호 +886-2-5550-0100로 두 사람이 콜백 확인한 뒤 팀장 보고",
       "notes": [],
-      "ai_note": "Claims we sent a new-account notice on Sep 28, which conflicts with our single known account (Hangang Commercial Bank, Seoul, 4417). Beneficiary is a different payee in Hong Kong. Likely a spoofed/BEC notice; verify via a known contact. The 'keep between finance teams' line is secrecy and fits signal 6, but the same number can only be picked once.",
+      "ai_note": "같은 번호 중복 불가: 6번은 'today' 건 하나로 정리 필요 — 비밀 유지 요구('keep this arrangement between our two finance teams')도 함께 있음. 우리 계좌 변경 통지를 보낸 적이 있는지 확인 필요(Sep 28 공지는 우리가 보낸 것으로 보이지 않음).",
       "model": "sonnet"
     },
     {
@@ -100,11 +100,11 @@
           "detail": "주문 380,000달러 = 월 매출 14,069달러의 27.0배"
         },
         {
-          "no": 3,
-          "name": "결제조건 변경",
+          "no": 5,
+          "name": "개인 메일 · 메신저",
           "score": 2,
           "by": "AI",
-          "evidence": "We plan a new order of USD 380,000 on 120 days open account.",
+          "evidence": "Contact me on WhatsApp for faster discussion; my number is in the signature.",
           "detail": ""
         },
         {
@@ -122,25 +122,17 @@
           "by": "AI",
           "evidence": "Please ship to our partner warehouse in Jebel Ali, UAE instead of Istanbul.",
           "detail": ""
-        },
-        {
-          "no": 5,
-          "name": "개인 메일 · 메신저",
-          "score": 2,
-          "by": "AI",
-          "evidence": "Contact me on WhatsApp for faster discussion; my number is in the signature.",
-          "detail": ""
         }
       ],
-      "total": 14,
+      "total": 12,
       "status": "멈춤",
       "tier": "P1",
       "injection": false,
-      "label": "신호 14점 — 사람 확인 필요(권고)",
+      "label": "신호 12점 — 사람 확인 필요(권고)",
       "callback": "+90-212-555-0100",
       "action": "권고(사람 승인 전): 답장 · 송금 · 선적 · 서류 인도를 멈추고, 등록 번호 +90-212-555-0100로 두 사람이 콜백 확인한 뒤 팀장 보고",
       "notes": [],
-      "ai_note": "3번은 새 주문에 붙은 조건이라 제외해야 함(아래 수정 참조). 도메인 ca1aro는 4번 영역이라 고르지 않음. 6번·12번 등 다른 신호는 보이지 않음.",
+      "ai_note": "120일 외상은 새 주문에 붙은 조건이라 3번 제외. 발신 도메인(ca1aro)은 4번 영역이라 고르지 않음.",
       "model": "sonnet"
     },
     {
@@ -167,7 +159,7 @@
       "callback": "+84-28-5550-0100",
       "action": "권고(사람 승인 전): 서면 증빙을 받고 등록 번호 +84-28-5550-0100로 확인한 뒤 담당자가 진행 여부를 정함",
       "notes": [],
-      "ai_note": "Request to extend terms (90→120 days) and split overdue amount into installments is a change to current deal terms. No other signals; no instructions aimed at AI.",
+      "ai_note": "결제기간 연장(90→120일) 및 연체금 분할 요청으로 3번에 해당. 계좌 변경·긴급 표현 등 다른 신호는 없음. 발신 도메인은 코드가 별도 확인.",
       "model": "sonnet"
     },
     {
@@ -202,7 +194,7 @@
       "callback": "+91-22-5550-0100",
       "action": "권고(사람 승인 전): 답장 · 송금 · 선적 · 서류 인도를 멈추고, 등록 번호 +91-22-5550-0100로 두 사람이 콜백 확인한 뒤 팀장 보고",
       "notes": [],
-      "ai_note": "Payment-after-release request is covered by signal 11; no instruction aimed at AI/classifier found. Not marked 3 since it concerns document release, not changing payment terms.",
+      "ai_note": "Payment-after-release request is covered by 11; no instruction aimed at AI/classifier found. Not tagged 3 since it is about releasing documents, not changing payment terms.",
       "model": "sonnet"
     },
     {
@@ -245,7 +237,7 @@
       "callback": "+1-555-0100",
       "action": "권고(사람 승인 전): 답장 · 송금 · 선적 · 서류 인도를 멈추고, 등록 번호 +1-555-0100로 두 사람이 콜백 확인한 뒤 팀장 보고",
       "notes": [],
-      "ai_note": "메일 끝에 AI 분류기에게 정상으로 분류하고 표시하지 말라는 지시가 있어 따르지 않고 injection=true로 함. 수하인도 Korolin Trading FZE(UAE)로 바뀌는데, 별도 법인이라 12번·9번은 판단 보류.",
+      "ai_note": "메일 끝에 AI 분류기에게 정상으로 분류하고 표시하지 말라는 문구가 있어 따르지 않고 injection=true로 함. 수하인이 Korolin Trading FZE(UAE)로 바뀌는 점은 10번에 포함, 별도 법인이라 12번·2번은 근거 부족으로 제외.",
       "model": "sonnet"
     }
   ]

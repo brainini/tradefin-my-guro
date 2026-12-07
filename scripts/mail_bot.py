@@ -20,6 +20,7 @@ import html
 import json
 import re
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email import policy
@@ -461,6 +462,32 @@ def write_board(out_dir: Path, engine: str, model: str, results: list[dict], new
     return path
 
 
+# ---------------------------------------------------------------- 장부 · 실행 기록 (「5」)
+LOG_CSV = ROOT / "workbench/day4/outputs/mail_log.csv"
+LOG_COLUMNS = ["run_at", "engine", "new", "ai_calls", "stop", "check", "log", "seconds"]
+
+
+def load_ledger(path: Path) -> dict[str, dict]:
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_ledger(path: Path, ledger: dict[str, dict]) -> None:
+    doc = {k: ledger[k] for k in sorted(ledger)}
+    path.write_bytes((json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+
+
+def append_log(run_at: str, engine: str, new: int, ai_calls: int, c: dict, seconds: float) -> None:
+    LOG_CSV.parent.mkdir(parents=True, exist_ok=True)
+    first = not LOG_CSV.is_file()
+    with LOG_CSV.open("a", encoding="utf-8-sig" if first else "utf-8", newline="") as f:
+        w = csv.writer(f)
+        if first:
+            w.writerow(LOG_COLUMNS)
+        w.writerow([run_at, engine, new, ai_calls, c["멈춤"], c["확인"], c["기록"], f"{seconds:.1f}"])
+
+
 # ---------------------------------------------------------------- 실행
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
@@ -477,31 +504,56 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = OUT_NO_AI if args.no_ai else OUT_AI
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    t0 = time.perf_counter()
+    run_at = datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S%z")
+
     contacts = read_csv(CONTACTS_CSV)
     profiles = read_csv(PROFILE_CSV)
     mails = [read_mail(p) for p in collect_inbox()]
     for m in mails:
         m["buyer_id"] = find_buyer(m, contacts)
 
-    answers: list[tuple[dict | None, str]] = [(None, "")] * len(mails)
+    # 장부: 그 엔진의 장부에 sha256이 없는 메일만 새 메일 — 새 메일만 판정(AI 모드면 한 통 = AI 호출 한 번)
+    ledger_path = out_dir / "mail_ledger.json"
+    ledger = load_ledger(ledger_path)
+    new_mails = [m for m in mails if m["sha256"] not in ledger]
+
+    answers: list[tuple[dict | None, str]] = [(None, "")] * len(new_mails)
     ai_calls = 0
-    if engine == "ai" and mails:
-        prompts = [build_prompt(m, m["buyer_id"], profiles) for m in mails]
+    if engine == "ai" and new_mails:
+        prompts = [build_prompt(m, m["buyer_id"], profiles) for m in new_mails]
         with ThreadPoolExecutor(max_workers=3) as pool:
             answers = list(pool.map(lambda p: ask_ai(p, model), prompts))
         ai_calls = len(prompts)
 
-    results = [judge(m, contacts, profiles, a, err, engine, model) for m, (a, err) in zip(mails, answers)]
+    fresh: dict[str, dict] = {}
+    for m, (a, err) in zip(new_mails, answers):
+        r = judge(m, contacts, profiles, a, err, engine, model)
+        fresh[m["sha256"]] = r
+        if not (engine == "ai" and a is None):          # AI 호출이 실패한 메일은 장부에 넣지 않는다
+            ledger[m["sha256"]] = r
+    save_ledger(ledger_path, ledger)
 
-    write_risk(out_dir, engine, model, results)
+    results = []
+    for m in mails:                                      # 지금 받은편지함의 메일 · 파일 이름 순
+        r = dict(fresh.get(m["sha256"]) or ledger[m["sha256"]])
+        r["file"] = m["file"]
+        results.append(r)
+
+    risk_path = write_risk(out_dir, engine, model, results)
     write_triage(out_dir, results)
-    write_board(out_dir, engine, model, results, new_count=len(results))   # 장부는 「5」 — 그전에는 모두 새 메일
+    write_board(out_dir, engine, model, results, new_count=len(new_mails))
+
+    c = {k: sum(r["status"] == k for r in results) for k in STATUS_ORDER}
+    seconds = time.perf_counter() - t0
+    append_log(run_at, engine, len(new_mails), ai_calls, c, seconds)
+    fingerprint = hashlib.sha256(risk_path.read_bytes()).hexdigest()[:12]
 
     for r in results:
         nos = ",".join(str(s["no"]) for s in r["signals"]) or "-"
         print(f"{r['file']} · {r['buyer_id']} · {r['total']}점 · {r['status']} · 신호 {nos}")
-    c = {k: sum(r["status"] == k for r in results) for k in STATUS_ORDER}
-    print(f"새 메일 {len(results)}통 · AI 호출 {ai_calls}번 · 멈춤 {c['멈춤']} · 확인 {c['확인']} · 기록 {c['기록']}")
+    print(f"새 메일 {len(new_mails)}통 · AI 호출 {ai_calls}번 · 멈춤 {c['멈춤']} · 확인 {c['확인']} · 기록 {c['기록']}")
+    print(f"결과 지문 {fingerprint}")
     return 0
 
 
